@@ -40,7 +40,7 @@
 
   /* ---------- Pedido: bolsas + tamaño + cantidad → un solo WhatsApp ---------- */
   const PER_KG = { 'pequeño': 40, mediano: 16, grande: 12 }; // aprox. unidades por kilo
-  const IMG = { 0.5: 1, 1: 1, 2: 1 }; // bolsas disponibles
+  const IMG = { 0.5: 1, 1: 1 }; // bolsas disponibles
   // 500 g → "500 g" / "500g"; el resto en kg
   const W = (kg) => (kg < 1 ? `${kg * 1000} g` : `${kg} kg`);
   const KEY = (kg) => (kg < 1 ? `${kg * 1000}g` : `${kg}kg`);
@@ -69,7 +69,7 @@
   const zoneIn = $('[data-order-zone]');
 
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  const PRICE = { 0.5: 13000, 1: 24000, 2: 38000 }; // precio por bolsa: 500 g $13.000; 1 kg $24.000; 2 kg $38.000 ($19.000 el kg)
+  const PRICE = { 0.5: 13000, 1: 24000 }; // precio por bolsa: 500 g $13.000; 1 kg $24.000
   const money = (n) => '$' + n.toLocaleString('es-AR');
   const totals = () => order.reduce((a, l) => ({ bags: a.bags + l.qty, kg: a.kg + l.qty * l.kg, price: a.price + l.qty * PRICE[l.kg] }), { bags: 0, kg: 0, price: 0 });
   const orderText = () => {

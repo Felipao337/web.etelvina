@@ -35,7 +35,7 @@ Argent CF y Arial Nova se cargan desde el kit de Adobe Fonts `tqk6yym` (`https:/
 - WhatsApp: `+54 9 11 5825-5145` (constante `WA_NUMBER` en `assets/js/main.js`; los links del HTML también lo tienen como fallback).
 - Cada bolsa arma su mensaje de WhatsApp con el peso y el tamaño de chipá elegido.
 - Rinde aprox. por kg: pequeño 40 · mediano 16 · grande 12 (`PER_KG` en `main.js`, datos de la presentación B2B).
-- Precio por bolsa: 500 g $13.000 · 1 kg $24.000 · 2 kg $38.000 ($19.000 el kg). Envío aparte (`PRICE` en `main.js` y en el HTML de cada tarjeta).
+- Precio por bolsa: 500 g $13.000 · 1 kg $24.000. Envío aparte (`PRICE` en `main.js` y en el HTML de cada tarjeta).
 
 ## Formulario mayorista (Resend)
 
