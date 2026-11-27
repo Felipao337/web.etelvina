@@ -47,7 +47,7 @@
   const fmtKg = (n) => `${n.toLocaleString('es-AR')} kg`;
   const SLUG = { 'pequeño': 'pequeno', mediano: 'mediano', grande: 'grande' };
   // cada bolsa tiene foto propia para cada tamaño de chipá
-  const imgFor = (kg, size) => `/assets/img/bolsa-${KEY(kg)}-${SLUG[size]}-640.webp?v=5`;
+  const imgFor = (kg, size) => `/assets/img/bolsa-${KEY(kg)}-${SLUG[size]}-640.webp?v=6`;
   const MAX_QTY = 50;
   const cardSyncs = [];
   const store = {
@@ -133,15 +133,21 @@
     const addBtn = $('[data-add]', card);
     const size = () => ($('input[type=radio]:checked', card) || {}).value || 'mediano';
     const photo = $('[data-prod-img]', card);
+    const back = $('[data-prod-back]', card);
+    if (back) back.parentElement.addEventListener('click', () => back.parentElement.classList.toggle('is-back'));
     if (photo) $$('input[type=radio]', card).forEach((r) => { const im = new Image(); im.src = imgFor(kg, r.value); });
     const sync = () => {
       const s = size(); const q = qtyOf(kg, s); const n = PER_KG[s] * kg;
       if (photo) {
         const base = `/assets/img/bolsa-${KEY(kg)}-${SLUG[s]}`;
         if (!photo.src.includes(base)) {
-          photo.srcset = `${base}-640.webp?v=5 640w, ${base}-1200.webp?v=5 1200w`;
-          photo.src = `${base}-640.webp?v=5`;
+          photo.srcset = `${base}-640.webp?v=6 640w, ${base}-1200.webp?v=6 1200w`;
+          photo.src = `${base}-640.webp?v=6`;
           photo.alt = `Bolsa de ${W(kg)} de chipá Etelvina, tamaño ${s}`;
+          if (back) {
+            back.srcset = `${base}-dorso-640.webp?v=6 640w, ${base}-dorso-1200.webp?v=6 1200w`;
+            back.src = `${base}-dorso-640.webp?v=6`;
+          }
         }
       }
       val.textContent = q;

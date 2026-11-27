@@ -320,6 +320,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .prod__media { position: relative; background: #f0f0f0; aspect-ratio: 1 / 1; overflow: hidden; }
 .prod__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .prod:hover .prod__media img { transform: scale(1.04); }
+/* dorso de la bolsa: aparece al pasar el mouse (o al tocar la foto en el celu) */
+.prod__media .prod__back { position: absolute; inset: 0; opacity: 0; transition: opacity .45s var(--ease), transform .8s var(--ease); }
+.prod__media.has-back { cursor: pointer; }
+.prod__media.is-back .prod__back { opacity: 1; }
+@media (hover: hover) { .prod:hover .prod__media .prod__back { opacity: 1; } }
 .prod__tag {
   position: absolute; left: 14px; top: 14px;
   background: var(--azul); color: var(--crudo);
