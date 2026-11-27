@@ -40,10 +40,14 @@
 
   /* ---------- Pedido: bolsas + tamaño + cantidad → un solo WhatsApp ---------- */
   const PER_KG = { 'pequeño': 40, mediano: 16, grande: 12 }; // aprox. unidades por kilo
-  const IMG = { 1: 1, 2: 1, 5: 1 }; // bolsas disponibles
+  const IMG = { 0.5: 1, 1: 1, 2: 1 }; // bolsas disponibles
+  // 500 g → "500 g" / "500g"; el resto en kg
+  const W = (kg) => (kg < 1 ? `${kg * 1000} g` : `${kg} kg`);
+  const KEY = (kg) => (kg < 1 ? `${kg * 1000}g` : `${kg}kg`);
+  const fmtKg = (n) => `${n.toLocaleString('es-AR')} kg`;
   const SLUG = { 'pequeño': 'pequeno', mediano: 'mediano', grande: 'grande' };
   // cada bolsa tiene foto propia para cada tamaño de chipá
-  const imgFor = (kg, size) => `/assets/img/bolsa-${kg}kg-${SLUG[size]}-640.webp?v=4`;
+  const imgFor = (kg, size) => `/assets/img/bolsa-${KEY(kg)}-${SLUG[size]}-640.webp?v=5`;
   const MAX_QTY = 50;
   const cardSyncs = [];
   const store = {
@@ -65,13 +69,13 @@
   const zoneIn = $('[data-order-zone]');
 
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  const PRICE = { 1: 22000, 2: 38000, 5: 95000 }; // precio por bolsa: 1 kg $22.000; 2 y 5 kg a $19.000 el kg
+  const PRICE = { 0.5: 13000, 1: 24000, 2: 38000 }; // precio por bolsa: 500 g $13.000; 1 kg $24.000; 2 kg $38.000 ($19.000 el kg)
   const money = (n) => '$' + n.toLocaleString('es-AR');
   const totals = () => order.reduce((a, l) => ({ bags: a.bags + l.qty, kg: a.kg + l.qty * l.kg, price: a.price + l.qty * PRICE[l.kg] }), { bags: 0, kg: 0, price: 0 });
   const orderText = () => {
-    const lines = order.map((l) => `• ${l.qty} × bolsa de ${l.kg} kg, chipá ${l.size} — ${money(l.qty * PRICE[l.kg])}`);
+    const lines = order.map((l) => `• ${l.qty} × bolsa de ${W(l.kg)}, chipá ${l.size} — ${money(l.qty * PRICE[l.kg])}`);
     const t = totals();
-    let msg = `Hola Etelvina! Quiero hacer este pedido:\n${lines.join('\n')}\nTotal: ${t.bags} ${t.bags === 1 ? 'bolsa' : 'bolsas'} (${t.kg} kg) — ${money(t.price)} + envío`;
+    let msg = `Hola Etelvina! Quiero hacer este pedido:\n${lines.join('\n')}\nTotal: ${t.bags} ${t.bags === 1 ? 'bolsa' : 'bolsas'} (${fmtKg(t.kg)}) — ${money(t.price)} + envío`;
     const n = nameIn.value.trim(); const z = zoneIn.value.trim();
     if (n) msg += `\nNombre: ${n}`;
     if (z) msg += `\nZona: ${z}`;
@@ -86,7 +90,7 @@
     countEl.textContent = t.bags;
     kgEl.textContent = money(t.price);
     totalEl.textContent = money(t.price);
-    totalSub.textContent = `${t.bags} ${t.bags === 1 ? 'bolsa' : 'bolsas'} · ${t.kg} kg`;
+    totalSub.textContent = `${t.bags} ${t.bags === 1 ? 'bolsa' : 'bolsas'} · ${fmtKg(t.kg)}`;
     const has = t.bags > 0;
     bar.hidden = false;
     bar.classList.toggle('is-visible', has);
@@ -95,8 +99,8 @@
     sendBtn.setAttribute('aria-disabled', String(!has));
     sendBtn.href = has ? waURL(orderText()) : '#';
     list.innerHTML = order.map((l, i) => {
-      const label = `una bolsa de ${l.kg} kg ${l.size}`;
-      return `<li class="line" data-i="${i}"><img src="${imgFor(l.kg, l.size)}" alt="" width="56" height="56"><div><div class="line__t">Bolsa ${l.kg} kg</div><div class="line__s">${cap(l.size)} · ${money(l.qty * PRICE[l.kg])}</div></div>${qtyControl(l.qty, label)}</li>`;
+      const label = `una bolsa de ${W(l.kg)} ${l.size}`;
+      return `<li class="line" data-i="${i}"><img src="${imgFor(l.kg, l.size)}" alt="" width="56" height="56"><div><div class="line__t">Bolsa ${W(l.kg)}</div><div class="line__s">${cap(l.size)} · ${money(l.qty * PRICE[l.kg])}</div></div>${qtyControl(l.qty, label)}</li>`;
     }).join('');
     cardSyncs.forEach((f) => f());
   };
@@ -129,15 +133,15 @@
     const addBtn = $('[data-add]', card);
     const size = () => ($('input[type=radio]:checked', card) || {}).value || 'mediano';
     const photo = $('[data-prod-img]', card);
-    if (photo) Object.values(SLUG).forEach((sl) => { const im = new Image(); im.src = `/assets/img/bolsa-${kg}kg-${sl}-640.webp?v=4`; });
+    if (photo) $$('input[type=radio]', card).forEach((r) => { const im = new Image(); im.src = imgFor(kg, r.value); });
     const sync = () => {
       const s = size(); const q = qtyOf(kg, s); const n = PER_KG[s] * kg;
       if (photo) {
-        const base = `/assets/img/bolsa-${kg}kg-${SLUG[s]}`;
+        const base = `/assets/img/bolsa-${KEY(kg)}-${SLUG[s]}`;
         if (!photo.src.includes(base)) {
-          photo.srcset = `${base}-640.webp?v=4 640w, ${base}-1200.webp?v=4 1200w`;
-          photo.src = `${base}-640.webp?v=4`;
-          photo.alt = `Bolsa de ${kg} kg de chipá Etelvina, tamaño ${s}`;
+          photo.srcset = `${base}-640.webp?v=5 640w, ${base}-1200.webp?v=5 1200w`;
+          photo.src = `${base}-640.webp?v=5`;
+          photo.alt = `Bolsa de ${W(kg)} de chipá Etelvina, tamaño ${s}`;
         }
       }
       val.textContent = q;
